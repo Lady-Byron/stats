@@ -1,15 +1,20 @@
-// @ts-nocheck
-import Modal from "flarum/common/components/Modal";
+import Modal, { IInternalModalAttrs } from "flarum/common/components/Modal";
 import Mithril from "mithril";
 import UserStats from "../UserStats";
+import User from "flarum/common/models/User";
+import app from "flarum/forum/app";
 
-export default class StatsModal extends Modal {
+interface StatsModalAttrs extends IInternalModalAttrs {
+  user: User;
+}
+
+export default class StatsModal extends Modal<StatsModalAttrs> {
   className(): string {
     return 'stats-modal';
   }
 
   title(): Mithril.Children {
-    return ``;
+    return app.translator.trans('justoverclock-stats.forum.statsModalTitle');
   }
 
   content(): Mithril.Children {

@@ -3,7 +3,6 @@
 namespace Justoverclock\Stats\Controller\UserStats;
 
 use Flarum\Api\Controller\AbstractListController;
-use Flarum\Http\RequestUtil;
 use Illuminate\Support\Arr;
 use Justoverclock\Stats\Model\UserStat;
 use Justoverclock\Stats\Serializer\UserStatSerializer;
@@ -18,7 +17,6 @@ class ShowUserStatsController extends AbstractListController
 
     protected function data(ServerRequestInterface $request, Document $document)
     {
-        $actor = RequestUtil::getActor($request);
         $userId = Arr::get($request->getQueryParams(), 'userId');
 
         return UserStat::query()

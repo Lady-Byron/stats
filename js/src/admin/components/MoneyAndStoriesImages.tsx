@@ -18,7 +18,7 @@ export default class MoneyAndStoriesImages extends Component<MoneyAndStoriesImag
   view(vnode: Mithril.VnodeDOM<ExtensionPageAttrs, this>): JSX.Element | null {
     return (
       <div className="img-conf-container">
-        <h3>Money and Stories images:</h3>
+        <h3>{app.translator.trans('justoverclock-stats.admin.moneyAndStoriesTitle')}</h3>
         <input
           name="money_img"
           bidi={this.attrs.moneySetting}
@@ -35,7 +35,7 @@ export default class MoneyAndStoriesImages extends Component<MoneyAndStoriesImag
           type="text"
         />
         <button onclick={this.attrs.onSave} className='Button Button--primary'>
-          Save
+          {app.translator.trans('justoverclock-stats.admin.saveBtn')}
         </button>
       </div>
     );

@@ -1,4 +1,3 @@
-// @ts-nocheck
 import Component, { ComponentAttrs } from 'flarum/common/Component';
 import Mithril from 'mithril';
 import app from 'flarum/forum/app';
@@ -6,6 +5,8 @@ import User from 'flarum/common/models/User';
 import { ApiResponse, BaseStat, UserStat } from './types';
 import EditModal from './EditModal/EditModal';
 import SingleUserStat from './SingleUserStat';
+
+declare const m: { redraw(): void };
 
 interface UserStatsAttrs { user: User; }
 
@@ -21,7 +22,8 @@ export default class UserStats extends Component<UserStatsAttrs> {
   view(): Mithril.Children {
     if (!this.userStat) return <div></div>;
 
-    const { data } = this.attrs.user;
+    // @ts-expect-error Flarum Model.data exists at runtime but is not fully typed
+    const data = this.attrs.user.data;
     const a = (data && data.attributes) || {};
     const has = (k: string) => Object.prototype.hasOwnProperty.call(a, k);
 
@@ -53,19 +55,19 @@ export default class UserStats extends Component<UserStatsAttrs> {
             <SingleUserStat name={followersName} icon="fa-duotone fa-solid fa-head-side-heart" value={a.followerCount ?? 0} />
           )}
 
-          {/* 自定义 BaseStats 仍按原实现，用图片或你后续要改的 FA 都行 */}
           {this.userStat.data && this.userStat.data.map((stat: UserStat) => {
-            const baseStat: BaseStat | null | undefined =
-              this.userStat && this.userStat.included.find(
-                (b) => b.id.toString() === stat.attributes.baseStatId.toString()
-              );
+            const included = this.userStat?.included;
+            const baseStat: BaseStat | null | undefined = included
+              ? included.find(
+                  (b) => b.id.toString() === stat.attributes.baseStatId.toString()
+                )
+              : null;
             const name = baseStat?.attributes.name || '';
             const value = stat.attributes.value;
 
             return (
               <SingleUserStat
                 name={name}
-                // 如果你想让“自定义统计”也用 FA，可以在 BaseStat 里存 icon 类名；现阶段先不改后端，这里给个默认图标：
                 icon="fa-duotone fa-chart-simple"
                 value={value}
                 onclick={() => { canEditStats ? this.openEditModal(stat, baseStat, this.attrs.user) : null; }}
@@ -88,14 +90,24 @@ export default class UserStats extends Component<UserStatsAttrs> {
       body: { data: { attributes: { value: Number(newValue) } } }
     }).then(() => {
       app.alerts.show({ type: 'success' }, app.translator.trans('justoverclock-stats.forum.successStatEdited'));
+      this.getUserStat();
+    }).catch(() => {
+      app.alerts.show({ type: 'error' }, app.translator.trans('justoverclock-stats.forum.failStatEdited'));
     });
   }
 
   getUserStat() {
+    // @ts-expect-error Flarum Model.data.id exists at runtime
+    const userId = this.attrs.user.data.id;
     app.request({
       method: 'GET',
-      url: `${app.forum.attribute('apiUrl')}/user-stats/${this.attrs.user.data.id}`,
-    }).then((res) => { this.userStat = res as ApiResponse; m.redraw(); });
+      url: `${app.forum.attribute('apiUrl')}/user-stats/${userId}`,
+    }).then((res) => {
+      this.userStat = res as ApiResponse;
+      m.redraw();
+    }).catch(() => {
+      this.userStat = null;
+      m.redraw();
+    });
   }
 }
-

@@ -2,17 +2,16 @@
 
 namespace Justoverclock\Stats\Serializer;
 
-
-use AllowDynamicProperties;
 use Carbon\Carbon;
 use Flarum\Api\Serializer\AbstractSerializer;
 use Justoverclock\Stats\Model\UserStat;
 use Psr\Http\Message\ServerRequestInterface;
 
-
-#[AllowDynamicProperties] class UserStatSerializer extends AbstractSerializer
+class UserStatSerializer extends AbstractSerializer
 {
     protected $type = 'user_stats';
+
+    protected ServerRequestInterface $request;
 
     protected function getDefaultAttributes($model): array
     {

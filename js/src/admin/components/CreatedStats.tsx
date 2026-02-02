@@ -5,7 +5,7 @@ import {BaseStat} from "./types";
 
 export interface CreatedStatsAttrs {
   actualStats: BaseStat[]
-  deleteStat: (id: string | number) => void
+  deleteStat: (id: string | number) => Promise<void>
   refetch: () => void
 }
 
@@ -31,7 +31,12 @@ export default class CreatedStats extends Component<CreatedStatsAttrs> {
                     <button
                       onclick={() => {
                         this.attrs.deleteStat(stat.attributes.id)
-                        window.location.reload()
+                          .then(() => {
+                            this.attrs.refetch();
+                          })
+                          .catch(() => {
+                            app.alerts.show({ type: 'error' }, app.translator.trans('justoverclock-stats.admin.failStatDeleted'));
+                          });
                       }}
                       className='Button Button--danger'
                     >

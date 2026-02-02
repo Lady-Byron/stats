@@ -3,8 +3,10 @@
 namespace Justoverclock\Stats\Controller\UserStats;
 
 use Flarum\Api\Controller\AbstractShowController;
+use Flarum\Foundation\ValidationException;
 use Flarum\Http\RequestUtil;
 use Flarum\User\Exception\PermissionDeniedException;
+use Flarum\User\User;
 use Illuminate\Support\Arr;
 use Justoverclock\Stats\Model\UserStat;
 use Justoverclock\Stats\Serializer\UserStatSerializer;
@@ -24,10 +26,22 @@ class UpdateUserStatController extends AbstractShowController
         $statId = Arr::get($request->getQueryParams(), 'id');
         $newValue = Arr::get($data, 'data.attributes.value');
 
+        if (!is_numeric($newValue)) {
+            throw new ValidationException(['value' => 'The value must be numeric.']);
+        }
+
+        $newValue = (float) $newValue;
+
+        if ($newValue < 0 || $newValue > 999999999) {
+            throw new ValidationException(['value' => 'The value must be between 0 and 999999999.']);
+        }
+
         $userStat = UserStat::query()
             ->findOrFail($statId);
 
-        if (!$actor->can('editStat')) {
+        $user = User::findOrFail($userStat->user_id);
+
+        if (!$actor->can('editStat', $user)) {
             throw new PermissionDeniedException();
         }
 

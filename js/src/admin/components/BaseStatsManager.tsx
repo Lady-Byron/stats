@@ -24,6 +24,7 @@ export default class BaseStatsManager extends ExtensionPage {
         <CreatedStats
           actualStats={this.actualStats}
           deleteStat={this.deleteStat.bind(this)}
+          refetch={this.getStats.bind(this)}
         />
         <MoneyAndStoriesImages
           moneySetting={this.setting('justoverclock-stats.moneyImg')}
@@ -34,8 +35,8 @@ export default class BaseStatsManager extends ExtensionPage {
     );
   }
 
-  createStat(name: string, img: string) {
-    app.request({
+  createStat(name: string, img: string): Promise<void> {
+    return app.request({
       method: 'POST',
       url: `${app.forum.attribute('apiUrl')}/base-stats/create`,
       body: {
@@ -48,19 +49,15 @@ export default class BaseStatsManager extends ExtensionPage {
       }
     }).then(() => {
       app.alerts.show({ type: 'success' }, app.translator.trans('justoverclock-stats.admin.successStatCreated'))
-    }).catch(() => {
-      app.alerts.show({ type: 'error' }, app.translator.trans('justoverclock-stats.admin.failStatCreated'))
     })
   }
 
-  deleteStat(id: string) {
-    app.request({
+  deleteStat(id: string | number): Promise<void> {
+    return app.request({
       method: 'DELETE',
       url: `${app.forum.attribute('apiUrl')}/base-stats/delete/${id}`,
     }).then(() => {
       app.alerts.show({ type: 'success' }, app.translator.trans('justoverclock-stats.admin.successStatDeleted'))
-    }).catch(() => {
-      app.alerts.show({ type: 'error' }, app.translator.trans('justoverclock-stats.admin.failStatDeleted'))
     })
   }
 
@@ -71,6 +68,9 @@ export default class BaseStatsManager extends ExtensionPage {
     }).then((res: unknown) => {
       const data = res as BaseStatsResponse;
       this.actualStats = data.data
+      m.redraw();
+    }).catch(() => {
+      this.actualStats = [];
       m.redraw();
     })
   }

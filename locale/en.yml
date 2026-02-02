@@ -12,6 +12,8 @@ justoverclock-stats:
     failStatCreated: An error has occurred during the creation of the stat
     successStatDeleted: Stat deleted successfully
     failStatDeleted: An error has occurred during the deletion of the stat
+    moneyAndStoriesTitle: "Money and Stories images:"
+    saveBtn: Save
 
   forum:
     moneyName: Money
@@ -22,5 +24,8 @@ justoverclock-stats:
     following: Following
     followers: Followers
     successStatEdited: Stat successfully updated
+    failStatEdited: Failed to update stat
     save: Save
     editStatInputPlaceholder: Please insert a numeric value
+    statsModalTitle: User Stats
+    editStatHeading: 'Set "{statName}" for {username}'

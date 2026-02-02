@@ -2,7 +2,9 @@
 
 namespace Justoverclock\Stats\Controller\BaseStats;
 
+use Carbon\Carbon;
 use Flarum\Api\Controller\AbstractCreateController;
+use Flarum\Foundation\ValidationException;
 use Flarum\Http\RequestUtil;
 use Flarum\User\Exception\PermissionDeniedException;
 use Flarum\User\User;
@@ -33,18 +35,37 @@ class CreateBaseStatController extends AbstractCreateController
 
         $data = $request->getParsedBody();
 
+        $name = Arr::get($data, 'data.attributes.stat_name', '');
+        $img = Arr::get($data, 'data.attributes.stat_img', '');
+
+        if (empty(trim($name)) || mb_strlen($name) > 255) {
+            throw new ValidationException(['name' => 'Stat name is required and must not exceed 255 characters.']);
+        }
+
+        if (empty(trim($img)) || !filter_var($img, FILTER_VALIDATE_URL)) {
+            throw new ValidationException(['img' => 'A valid image URL is required.']);
+        }
+
         $stat = new BaseStat();
-        $stat->name = Arr::get($data, 'data.attributes.stat_name');
-        $stat->img = Arr::get($data, 'data.attributes.stat_img');
+        $stat->name = trim($name);
+        $stat->img = trim($img);
         $stat->save();
 
-        User::query()->chunk(300, function ($users) use ($stat) {
+        $now = Carbon::now();
+
+        User::query()->chunkById(500, function ($users) use ($stat, $now) {
+            $rows = [];
             foreach ($users as $user) {
-                $userStat = new UserStat();
-                $userStat->user_id = $user->id;
-                $userStat->base_stat_id = $stat->id;
-                $userStat->value = 0;
-                $userStat->save();
+                $rows[] = [
+                    'user_id' => $user->id,
+                    'base_stat_id' => $stat->id,
+                    'value' => 0,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+            if (!empty($rows)) {
+                UserStat::insert($rows);
             }
         });
 

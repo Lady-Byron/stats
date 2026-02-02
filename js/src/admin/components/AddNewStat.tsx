@@ -4,7 +4,7 @@ import app from 'flarum/admin/app';
 import Stream from 'flarum/common/utils/Stream';
 
 export interface AddNewStatAttrs {
-  createStat: (name: string, img: string) => void;
+  createStat: (name: string, img: string) => Promise<void>;
   refetch: () => void
 }
 
@@ -36,10 +36,17 @@ export default class AddNewStat extends Component<AddNewStatAttrs> {
           type="url"
         />
         <button
-          disabled={this.stat_name() === '' && this.stat_img() === ''}
+          disabled={this.stat_name() === '' || this.stat_img() === ''}
           onclick={() => {
             this.attrs.createStat(this.stat_name(), this.stat_img())
-            window.location.reload();
+              .then(() => {
+                this.stat_name('');
+                this.stat_img('');
+                this.attrs.refetch();
+              })
+              .catch(() => {
+                app.alerts.show({ type: 'error' }, app.translator.trans('justoverclock-stats.admin.failStatCreated'));
+              });
           }}
           class="Button Button--primary">
           {app.translator.trans('justoverclock-stats.admin.addStatBtn')}
@@ -47,6 +54,4 @@ export default class AddNewStat extends Component<AddNewStatAttrs> {
       </div>
     );
   }
-
-
 }

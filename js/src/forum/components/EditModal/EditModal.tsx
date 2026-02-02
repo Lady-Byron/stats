@@ -28,13 +28,15 @@ export default class EditModal extends Modal<StatModalAttrs> {
     return (
       <div className="edit-stat-modal-container">
         <h3>
-          Set "{statName}" for {username}
+          {app.translator.trans('justoverclock-stats.forum.editStatHeading', { statName, username })}
         </h3>
         <input
           className="FormControl"
           name={statName}
           placeholder={app.translator.trans('justoverclock-stats.forum.editStatInputPlaceholder')}
-          type="text"
+          type="number"
+          step="any"
+          min="0"
           oninput={(e: { target: { value: any } }) => this.value(e.target.value)}
         />
         <button

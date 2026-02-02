@@ -12,6 +12,8 @@ justoverclock-stats:
     failStatCreated: 创建统计项时发生错误
     successStatDeleted: 统计项删除成功
     failStatDeleted: 删除统计项时发生错误
+    moneyAndStoriesTitle: 五铢钱和故事图片：
+    saveBtn: 保存
 
   forum:
     moneyName: 五铢钱
@@ -22,5 +24,8 @@ justoverclock-stats:
     following: 关注
     followers: 粉丝
     successStatEdited: 统计项已更新
+    failStatEdited: 更新统计项失败
     save: 保存
     editStatInputPlaceholder: 请输入数值
+    statsModalTitle: 用户统计
+    editStatHeading: 为 {username} 设置「{statName}」

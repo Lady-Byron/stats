@@ -1,11 +1,15 @@
-
-
-export interface BaseStat {
+export interface BaseStatAttributes {
   id: number;
   name: string;
   img: string;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface BaseStat {
+  type: 'base_stats';
+  id: string | number;
+  attributes: BaseStatAttributes;
 }
 
 export interface UserStatAttributes {
@@ -35,6 +39,5 @@ export interface UserStat {
 
 export interface ApiResponse {
   data: UserStat[];
-  included: BaseStat[];
+  included?: BaseStat[];
 }
-
